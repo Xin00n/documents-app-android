@@ -15,6 +15,7 @@ import lib.compose.ui.theme.ManagerTheme
 import lib.compose.ui.views.ActivityIndicatorView
 import lib.compose.ui.views.AppButton
 import lib.compose.ui.views.PlaceholderView
+import lib.toolkit.base.managers.utils.UiUtils
 
 data class PlaceholderConfig(
     val image: Int?,
@@ -100,7 +101,7 @@ class PlaceholderViews(val view: View?) {
         with(binding.composeView) {
             isVisible = true
             setContent {
-                ManagerTheme {
+                ManagerTheme(darkTheme = UiUtils.isDarkMode(context)) {
                     PlaceholderView(type = type, onClick = onClick)
                 }
             }
@@ -112,7 +113,7 @@ class PlaceholderViews(val view: View?) {
         with(binding.composeView) {
             isVisible = true
             setContent {
-                ManagerTheme {
+                ManagerTheme(darkTheme = UiUtils.isDarkMode(context)) {
                     PersonalMigrationScreen()
                 }
             }
