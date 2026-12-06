@@ -72,9 +72,6 @@ dependencies {
     implementation(libs.google.material)
     implementation(libs.google.gson)
 
-    // Liquid Glass (iOS 26 style) - https://github.com/QWEA0/Liquid-Glass-Android
-    implementation("com.github.QWEA0:liquidglass:v2.0.11")
-
     // RecyclerView
     implementation(libs.recyclerView)
 
