@@ -45,16 +45,32 @@
             android:layout_height="6dp"
             android:background="@drawable/drawable_bottom_nav_view_shadow" />
 
-        <com.google.android.material.bottomnavigation.BottomNavigationView
-            android:id="@+id/bottom_navigation"
-            style="@style/Widget.Common.BottomNavigationView"
+        <com.example.liquidglass.LiquidGlassView
+            android:id="@+id/glass_bottom_nav"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            app:itemPaddingBottom="12dp"
-            app:itemPaddingTop="12dp"
-            app:labelVisibilityMode="labeled"
-            app:layout_behavior="app.editors.manager.ui.views.behaviors.BottomNavigationBehavior"
-            app:menu="@menu/bottom_navigation" />
+            android:layout_gravity="bottom"
+            app:cornerRadius="28dp"
+            app:glassMaterial="regular"
+            app:refractionHeight="10dp"
+            app:bevelWidth="20dp"
+            app:dispersionStrength="0.10"
+            app:sensorHighlight="true"
+            app:adaptiveTint="true">
+
+            <com.google.android.material.bottomnavigation.BottomNavigationView
+                android:id="@+id/bottom_navigation"
+                style="@style/Widget.Common.BottomNavigationView"
+                android:layout_width="match_parent"
+                android:layout_height="?attr/actionBarSize"
+                android:background="@android:color/transparent"
+                app:itemPaddingBottom="12dp"
+                app:itemPaddingTop="12dp"
+                app:labelVisibilityMode="labeled"
+                app:layout_behavior="app.editors.manager.ui.views.behaviors.BottomNavigationBehavior"
+                app:menu="@menu/bottom_navigation" />
+
+        </com.example.liquidglass.LiquidGlassView>
 
     </LinearLayout>
 
