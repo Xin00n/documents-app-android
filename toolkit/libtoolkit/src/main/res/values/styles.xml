@@ -9,6 +9,12 @@
         <item name="colorOnError">@color/colorOnError</item>
         <item name="colorSurface">@color/colorSurface</item>
         <item name="colorSurfaceContainerHigh">@color/colorSurface</item>
+        <item name="colorSurfaceContainer">@color/colorSurface</item>
+        <item name="colorSurfaceContainerLow">@color/colorSurface</item>
+        <item name="colorSurfaceContainerLowest">@color/colorBackground</item>
+        <item name="colorSurfaceVariant">@color/colorSurface</item>
+        <item name="colorSurfaceDim">@color/colorBackground</item>
+        <item name="colorSurfaceBright">@color/colorSurface</item>
         <item name="colorOnSurface">@color/colorOnSurface</item>
         <item name="colorOnBackground">@color/colorOnBackground</item>
         <item name="android:textColorPrimary">@color/colorTextPrimary</item>
@@ -316,6 +322,8 @@
 
     <style name="Widget.Common.BottomSheetDialog" parent="AppTheme">
         <item name="shapeAppearanceOverlay">@style/ShapeAppearance.Common.BottomSheetDialog</item>
+        <item name="backgroundTint">@color/colorSurface</item>
+        <item name="android:backgroundTint">@color/colorSurface</item>
     </style>
 
     <!-- ======================================================================================= -->
