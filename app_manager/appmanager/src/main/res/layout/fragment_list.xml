@@ -27,6 +27,7 @@
                 android:clipToPadding="false"
                 android:footerDividersEnabled="true"
                 android:padding="4dp"
+                android:paddingBottom="?attr/actionBarSize"
                 android:scrollbars="none"
                 android:splitMotionEvents="false"
                 app:layoutManager="androidx.recyclerview.widget.GridLayoutManager"

@@ -29,18 +29,8 @@
         android:id="@+id/frame_container"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:layout_marginBottom="?attr/actionBarSize"
         android:fitsSystemWindows="true"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior">
-
-        <!-- What the glass refracts: the list ends here, so the bar has content under it -->
-        <View
-            android:id="@+id/glass_backdrop"
-            android:layout_width="match_parent"
-            android:layout_height="match_parent"
-            android:background="?android:colorBackground" />
-
-    </FrameLayout>
+        app:layout_behavior="@string/appbar_scrolling_view_behavior" />
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -66,7 +56,7 @@
             app:saturation="120"
             app:sensorHighlight="true"
             app:adaptiveTint="false"
-            app:backdropSourceId="@id/glass_backdrop">
+            app:backdropSourceId="@id/frame_container">
 
             <com.google.android.material.bottomnavigation.BottomNavigationView
                 android:id="@+id/bottom_navigation"
