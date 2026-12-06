@@ -9,9 +9,9 @@
     <color name="colorOnSecondary">@color/colorWhite</color>
     <color name="colorError">#EA5353</color>
     <color name="colorOnError">@color/colorBlack</color>
-    <color name="colorBackground">#232323</color>
+    <color name="colorBackground">#000000</color>
     <color name="colorOnBackground">@color/colorWhite87</color>
-    <color name="colorSurface">#333333</color>
+    <color name="colorSurface">#0A0A0A</color>
     <color name="colorOnSurface">@color/colorWhite87</color>
 
     <!-- Text -->
@@ -20,10 +20,10 @@
     <color name="colorTextTertiary">@color/colorWhite40</color>
 
     <!-- Custom -->
-    <color name="colorBackdrop">#131313</color>
+    <color name="colorBackdrop">#000000</color>
     <color name="colorAppBar">@color/colorSurface</color>
     <color name="colorBottomBar">@color/colorSurface</color>
-    <color name="colorOutline">#66545458</color>
+    <color name="colorOutline">#3D3D3D3D</color>
     <color name="colorCloudItem">@color/colorWhite12</color>
     <color name="colorButtonBackground">@color/colorSurface</color>
     <color name="colorChipBackground">@color/colorSurface</color>
