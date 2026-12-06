@@ -62,7 +62,6 @@
             app:bevelWidth="28dp"
             app:refractionFalloff="1.5"
             app:dispersionStrength="0.35"
-            app:edgeHighlightOpacity="70"
             app:blurAmount="0.08"
             app:saturation="120"
             app:sensorHighlight="true"
