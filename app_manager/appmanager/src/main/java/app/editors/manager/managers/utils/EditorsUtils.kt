@@ -117,6 +117,9 @@ object EditorsUtils {
             putExtra(EditorsContract.EXTRA_ROOM_ID, roomId)
             putExtra(EditorsContract.EXTRA_ITEM_ID, fileId)
             addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            if (uri != null) {
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+            }
         }
     }
 }

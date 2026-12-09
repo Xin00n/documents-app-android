@@ -3,6 +3,7 @@ package app.editors.manager.ui.activities.main
 import lib.toolkit.base.managers.utils.CrashLog
 import android.Manifest
 import android.annotation.SuppressLint
+import android.content.ContentResolver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -11,6 +12,7 @@ import android.os.Build
 import android.os.Bundle
 import android.view.MenuItem
 import android.view.View
+import android.webkit.MimeTypeMap
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.StringRes
@@ -50,6 +52,9 @@ import app.editors.manager.ui.fragments.storages.DocsGoogleDriveFragment
 import app.editors.manager.ui.fragments.storages.DocsOneDriveFragment
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import lib.toolkit.base.managers.tools.FileExtensions
+import lib.toolkit.base.managers.tools.FileGroup
+import lib.toolkit.base.managers.utils.ContentResolverUtils
 import lib.toolkit.base.managers.utils.CryptUtils
 import lib.toolkit.base.managers.utils.EditType
 import lib.toolkit.base.managers.utils.EditorsContract
@@ -234,7 +239,58 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
     }
 
     private fun onActionView(intent: Intent? = null) {
-        (intent ?: this.intent)?.data?.let(presenter::openDeeplink)
+        val targetIntent = intent ?: this.intent ?: return
+        val uri = targetIntent.data ?: return
+        if (uri.scheme == "oodocuments") {
+            presenter.openDeeplink(uri)
+            return
+        }
+        if (uri.scheme == ContentResolver.SCHEME_CONTENT || uri.scheme == ContentResolver.SCHEME_FILE) {
+            openExternalUri(uri, targetIntent.type)
+        }
+    }
+
+    private fun openExternalUri(uri: Uri, intentMimeType: String?) {
+        val fileExt = resolveExternalFileExtension(uri, intentMimeType)
+        if (fileExt.group !in setOf(FileGroup.DOCUMENT, FileGroup.SHEET, FileGroup.PRESENTATION, FileGroup.PDF)) {
+            showSnackBar(R.string.error_version_open)
+            return
+        }
+        showEditors(
+            uri = uri,
+            extension = fileExt.extension,
+            editType = EditType.Edit(),
+            access = Access.None,
+            onResultListener = null
+        )
+    }
+
+    private fun resolveExternalFileExtension(uri: Uri, intentMimeType: String?): FileExtensions {
+        val displayName = ContentResolverUtils.getName(this, uri)
+        FileExtensions.fromPath(displayName).takeIf { it != FileExtensions.UNKNOWN }?.let { return it }
+
+        uri.lastPathSegment?.let { segment ->
+            FileExtensions.fromPath(segment).takeIf { it != FileExtensions.UNKNOWN }?.let { return it }
+        }
+
+        val mime = sequenceOf(intentMimeType, contentResolver.getType(uri))
+            .filterNotNull()
+            .map { it.substringBefore(';').trim().lowercase() }
+            .firstOrNull { it.isNotEmpty() && it != "application/octet-stream" && it != "*/*" }
+            ?: return FileExtensions.UNKNOWN
+
+        FileExtensions.fromMime(mime).takeIf { it != FileExtensions.UNKNOWN }?.let { return it }
+
+        return when (mime) {
+            "application/x-pdf" -> FileExtensions.PDF
+            "text/rtf" -> FileExtensions.RTF
+            "text/comma-separated-values", "application/csv" -> FileExtensions.CSV
+            "application/haansofthwp", "application/vnd.hancom.hwp" -> FileExtensions.HWP
+            "application/vnd.hancom.hwpx" -> FileExtensions.HWPX
+            else -> MimeTypeMap.getSingleton().getExtensionFromMimeType(mime)
+                ?.let(FileExtensions::fromExtension)
+                ?: FileExtensions.UNKNOWN
+        }
     }
 
     private fun init(savedInstanceState: Bundle?) {
@@ -254,7 +310,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
 
         checkState(savedInstanceState)
 
-        if (intent.action == Intent.ACTION_VIEW) {
+        if (savedInstanceState == null && intent.action == Intent.ACTION_VIEW) {
             onActionView()
         }
     }

@@ -9,8 +9,11 @@ sealed class FileExtensions(
 ) {
     // Documents
     object DOCX : FileExtensions("docx", "application/vnd.openxmlformats-officedocument.wordprocessingml.document", FileGroup.DOCUMENT)
+    object DOCM : FileExtensions("docm", "application/vnd.ms-word.document.macroenabled.12", FileGroup.DOCUMENT)
     object DOC : FileExtensions("doc", "application/msword", FileGroup.DOCUMENT)
+    object DOT : FileExtensions("dot", "application/msword", FileGroup.DOCUMENT)
     object DOTX : FileExtensions("dotx", "application/vnd.openxmlformats-officedocument.wordprocessingml.template", FileGroup.DOCUMENT)
+    object DOTM : FileExtensions("dotm", "application/vnd.ms-word.template.macroenabled.12", FileGroup.DOCUMENT)
     object ODT : FileExtensions("odt", "application/vnd.oasis.opendocument.text", FileGroup.DOCUMENT)
     object OTT : FileExtensions("ott", "application/vnd.oasis.opendocument.text-template", FileGroup.DOCUMENT)
     object TXT : FileExtensions("txt", "text/plain", FileGroup.DOCUMENT)
@@ -28,8 +31,13 @@ sealed class FileExtensions(
 
     // Presentations
     object PPTX : FileExtensions("pptx", "application/vnd.openxmlformats-officedocument.presentationml.presentation", FileGroup.PRESENTATION)
+    object PPTM : FileExtensions("pptm", "application/vnd.ms-powerpoint.presentation.macroenabled.12", FileGroup.PRESENTATION)
     object PPSX : FileExtensions("ppsx", "application/vnd.openxmlformats-officedocument.presentationml.slideshow", FileGroup.PRESENTATION)
+    object PPSM : FileExtensions("ppsm", "application/vnd.ms-powerpoint.slideshow.macroenabled.12", FileGroup.PRESENTATION)
+    object PPS : FileExtensions("pps", "application/vnd.ms-powerpoint", FileGroup.PRESENTATION)
     object POTX : FileExtensions("potx", "application/vnd.openxmlformats-officedocument.presentationml.template", FileGroup.PRESENTATION)
+    object POTM : FileExtensions("potm", "application/vnd.ms-powerpoint.template.macroenabled.12", FileGroup.PRESENTATION)
+    object POT : FileExtensions("pot", "application/vnd.ms-powerpoint", FileGroup.PRESENTATION)
     object PPT : FileExtensions("ppt", "application/vnd.ms-powerpoint", FileGroup.PRESENTATION)
     object ODP : FileExtensions("odp", "application/vnd.oasis.opendocument.presentation", FileGroup.PRESENTATION)
     object ODG : FileExtensions("odg", "application/vnd.oasis.opendocument.graphics", FileGroup.PRESENTATION)
@@ -38,7 +46,10 @@ sealed class FileExtensions(
 
     // Spreadsheets
     object XLSX : FileExtensions("xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", FileGroup.SHEET)
+    object XLSM : FileExtensions("xlsm", "application/vnd.ms-excel.sheet.macroenabled.12", FileGroup.SHEET)
     object XLTX : FileExtensions("xltx", "application/vnd.openxmlformats-officedocument.spreadsheetml.template", FileGroup.SHEET)
+    object XLTM : FileExtensions("xltm", "application/vnd.ms-excel.template.macroenabled.12", FileGroup.SHEET)
+    object XLT : FileExtensions("xlt", "application/vnd.ms-excel", FileGroup.SHEET)
     object XLS : FileExtensions("xls", "application/vnd.ms-excel", FileGroup.SHEET)
     object ODS : FileExtensions("ods", "application/vnd.oasis.opendocument.spreadsheet", FileGroup.SHEET)
     object OTS : FileExtensions("ots", "application/vnd.oasis.opendocument.spreadsheet-template", FileGroup.SHEET)
@@ -85,9 +96,9 @@ sealed class FileExtensions(
 
     companion object {
         private val values = listOf(
-            DOCX, DOC, DOTX, ODT, OTT, TXT, RTF, HTML, MHT, HTM, EPUB, MOBI, DJVU, MD, HWP, HWPX, PAGES,
-            PPTX, PPSX, POTX, PPT, ODP, ODG, OTP, KEY,
-            XLSX, XLTX, XLS, ODS, OTS, CSV, NUMBERS,
+            DOCX, DOCM, DOC, DOT, DOTX, DOTM, ODT, OTT, TXT, RTF, HTML, MHT, HTM, EPUB, MOBI, DJVU, MD, HWP, HWPX, PAGES,
+            PPTX, PPTM, PPSX, PPSM, PPS, POTX, POTM, POT, PPT, ODP, ODG, OTP, KEY,
+            XLSX, XLSM, XLTX, XLTM, XLT, XLS, ODS, OTS, CSV, NUMBERS,
             PDF, PDFA,
             PNG, JPEG, JPG, ICO, BMP, HEIC, WEBP, GIF,
             MP4, TS, WEBM, MKV, THREEGP,
@@ -117,7 +128,7 @@ sealed class FileExtensions(
         @JvmStatic
         fun fromMime(mime: String): FileExtensions {
             val mimeMap = values.associateBy { it.mimeType.lowercase() }
-            return mimeMap[mime] ?: UNKNOWN
+            return mimeMap[mime.lowercase()] ?: UNKNOWN
         }
 
         @JvmStatic
