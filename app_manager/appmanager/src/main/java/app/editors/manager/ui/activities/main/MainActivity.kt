@@ -16,8 +16,11 @@ import android.webkit.MimeTypeMap
 import androidx.activity.result.ActivityResultLauncher
 import androidx.activity.result.contract.ActivityResultContracts.StartActivityForResult
 import androidx.annotation.StringRes
+import androidx.core.content.ContextCompat
 import androidx.core.view.isVisible
 import androidx.work.WorkManager
+import com.example.liquidglass.LiquidGlassTabBar
+import com.google.android.material.color.MaterialColors
 import app.documents.core.model.cloud.Access
 import app.documents.core.model.cloud.PortalProvider
 import app.documents.core.model.cloud.WebdavProvider
@@ -139,14 +142,14 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
 
     private lateinit var viewBinding: ActivityMainBinding
 
-    private val navigationListener: (item: MenuItem) -> Boolean = { item ->
-        if (presenter.isDialogOpen) {
-            false
-        } else {
-            navigate(item.itemId)
-            true
-        }
-    }
+    private val navTabIds = listOf(
+        R.id.menu_item_recent,
+        R.id.menu_item_cloud,
+        R.id.menu_item_on_device,
+        R.id.menu_item_settings
+    )
+    private var currentTabIndex = 0
+    private var suppressTabSelection = false
 
     private val toolbarElevation by lazy { resources.getDimension(lib.toolkit.base.R.dimen.default_elevation_height) }
 
@@ -159,7 +162,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
 
     override fun onSaveInstanceState(outState: Bundle) {
         outState.putString(ACCOUNT_KEY, Json.encodeToString(viewBinding.appBarToolbar.account))
-        outState.putInt(FRAGMENT_KEY, viewBinding.bottomNavigation.selectedItemId)
+        outState.putInt(FRAGMENT_KEY, navTabIds.getOrElse(currentTabIndex) { R.id.menu_item_on_device })
         super.onSaveInstanceState(outState)
     }
 
@@ -318,7 +321,57 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
     private fun initViews() {
         viewBinding.appFloatingActionButton.visibility = View.GONE
         viewBinding.appFloatingActionButton.setOnClickListener { onFloatingButtonClick() }
-        viewBinding.bottomNavigation.setOnItemSelectedListener(navigationListener)
+        initGlassBottomNav()
+    }
+
+    private fun initGlassBottomNav() {
+        val tabs = listOf(
+            LiquidGlassTabBar.TabItem(
+                getString(R.string.fragment_recent_title),
+                ContextCompat.getDrawable(this, R.drawable.ic_navigation_recent)
+            ),
+            LiquidGlassTabBar.TabItem(
+                getString(R.string.fragment_clouds_title),
+                ContextCompat.getDrawable(this, R.drawable.ic_navigation_clouds)
+            ),
+            LiquidGlassTabBar.TabItem(
+                getString(R.string.fragment_on_device_title),
+                ContextCompat.getDrawable(this, R.drawable.ic_navigation_on_device)
+            ),
+            LiquidGlassTabBar.TabItem(
+                getString(R.string.settings_item_title),
+                ContextCompat.getDrawable(this, R.drawable.ic_navigation_settings)
+            )
+        )
+        viewBinding.glassBottomNav.apply {
+            selectedTintColor = MaterialColors.getColor(
+                this@MainActivity,
+                com.google.android.material.R.attr.colorPrimary,
+                0xFF0A84FF.toInt()
+            )
+            setTabs(tabs)
+            onTabSelected = { index ->
+                if (suppressTabSelection) {
+                    suppressTabSelection = false
+                } else if (presenter.isDialogOpen) {
+                    suppressTabSelection = true
+                    selectedIndex = currentTabIndex
+                } else {
+                    currentTabIndex = index
+                    navigate(navTabIds[index])
+                }
+            }
+        }
+    }
+
+    private fun selectNavTab(itemId: Int) {
+        val index = navTabIds.indexOf(itemId).takeIf { it >= 0 } ?: return
+        currentTabIndex = index
+        if (viewBinding.glassBottomNav.selectedIndex != index) {
+            viewBinding.glassBottomNav.selectedIndex = index
+        } else {
+            navigate(itemId)
+        }
     }
 
     private fun initToolbar() {
@@ -336,19 +389,19 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         presenter.init()
 
         if (savedInstanceState != null) {
-            viewBinding.bottomNavigation.selectedItemId = savedInstanceState.getInt(FRAGMENT_KEY)
+            selectNavTab(savedInstanceState.getInt(FRAGMENT_KEY))
             viewBinding.appBarToolbar.bind()
             return
         }
 
         if (intent?.extras?.contains("create_type") == true) {
-            viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
+            selectNavTab(R.id.menu_item_on_device)
         } else {
             accountOnline?.let {
                 viewBinding.appBarToolbar.bind()
-                viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_cloud
+                selectNavTab(R.id.menu_item_cloud)
             } ?: run {
-                viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_on_device
+                selectNavTab(R.id.menu_item_on_device)
             }
         }
 
@@ -568,7 +621,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
             CloudAccountFragment.newInstance(),
             R.id.frame_container
         )
-        viewBinding.bottomNavigation.selectedItemId = R.id.menu_item_settings
+        selectNavTab(R.id.menu_item_settings)
     }
 
     private fun showOnDeviceFragment() {
@@ -781,7 +834,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
             presenter.setCheckVPN(true)
             showSnackBar(
                 resource = R.string.cloud_vpn_warning,
-                anchor = viewBinding.bottomNavigation
+                anchor = viewBinding.glassBottomNav
             )
         }
     }
