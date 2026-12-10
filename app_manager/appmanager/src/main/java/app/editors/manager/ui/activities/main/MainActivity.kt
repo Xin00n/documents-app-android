@@ -346,7 +346,7 @@ class MainActivity : BaseAppActivity(), MainActivityView, BaseBottomDialog.OnBot
         viewBinding.glassBottomNav.apply {
             selectedTintColor = MaterialColors.getColor(
                 this@MainActivity,
-                com.google.android.material.R.attr.colorPrimary,
+                androidx.appcompat.R.attr.colorPrimary,
                 0xFF0A84FF.toInt()
             )
             setTabs(tabs)
